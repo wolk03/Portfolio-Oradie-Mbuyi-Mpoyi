@@ -73,7 +73,7 @@ export default function About() {
             </p>
 
             {/* Description + photo lecture côte à côte */}
-            <div className="flex gap-5 mb-6 items-start">
+            <div className="flex flex-col md:flex-row gap-5 mb-6 items-start">
               <div className="flex-1">
                 <p className="text-slate-400 leading-relaxed mb-4">
                   Je suis un professionnel polyvalent passionné par la technologie et l'innovation.
@@ -106,7 +106,7 @@ export default function About() {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 mb-8">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-8">
               {highlights.map(({ icon: Icon, label, color }) => (
                 <div key={label} className="glass-card p-3 flex items-center gap-3">
                   <Icon size={18} className={color} />

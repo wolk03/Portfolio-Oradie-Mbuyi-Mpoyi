@@ -153,7 +153,7 @@ export default function Skills() {
   const { ref, isVisible } = useScrollAnimation();
 
   return (
-    <section id="skills" className="py-24 md:py-32 relative" style={{ background: 'linear-gradient(180deg, #05050f 0%, #080814 50%, #05050f 100%)' }}>
+    <section id="skills" className="py-24 md:py-32 relative overflow-hidden" style={{ background: 'linear-gradient(180deg, #05050f 0%, #080814 50%, #05050f 100%)' }}>
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-violet-600/4 rounded-full blur-3xl" />
       </div>

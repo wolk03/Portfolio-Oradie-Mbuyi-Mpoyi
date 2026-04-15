@@ -146,7 +146,7 @@ export default function Hero() {
           </a>
         </div>
 
-        <div className="grid grid-cols-3 gap-6 max-w-lg mx-auto">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 max-w-lg mx-auto">
           {[
             { icon: Globe, label: 'Projets Web', value: '30+' },
             { icon: Brain, label: 'Solutions IA', value: '12+' },

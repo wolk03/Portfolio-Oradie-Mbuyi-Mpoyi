@@ -4,7 +4,7 @@ export default function MadeInOmniCom() {
   return (
     <div className="fixed bottom-6 right-6 z-[100] group">
       <a
-        href="https://omnicom-solutions.com/request"
+        href="https://omnicom-plateforme.onrender.com"
         target="_blank"
         rel="noopener noreferrer"
         className="flex items-center gap-2 bg-[#05050f]/80 backdrop-blur-xl border border-white/10 px-4 py-2.5 rounded-full shadow-2xl hover:border-sky-500/50 hover:bg-sky-500/5 transition-all duration-300 group-hover:scale-105"

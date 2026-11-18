@@ -1,29 +1,11 @@
-import Navbar from './components/Navbar';
-import Hero from './components/Hero';
-import About from './components/About';
-import Skills from './components/Skills';
-import Services from './components/Services';
-import Portfolio from './components/Portfolio';
-import WhyMe from './components/WhyMe';
-import Contact from './components/Contact';
-import Footer from './components/Footer';
-import MadeInOmniCom from './components/MadeInOmniCom';
+import Home from './pages/Home';
+import GalleryPage from './pages/GalleryPage';
+import AdminPage from './pages/AdminPage';
 
 export default function App() {
-  return (
-    <div className="min-h-screen" style={{ background: '#05050f' }}>
-      <Navbar />
-      <main>
-        <Hero />
-        <About />
-        <Skills />
-        <Services />
-        <Portfolio />
-        <WhyMe />
-        <Contact />
-      </main>
-      <Footer />
-      <MadeInOmniCom />
-    </div>
-  );
+  const path = window.location.pathname.replace(/\/+$/, '');
+
+  if (path === '/galerie') return <GalleryPage />;
+  if (path === '/admin') return <AdminPage />;
+  return <Home />;
 }

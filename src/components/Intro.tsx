@@ -40,25 +40,34 @@ export default function Intro() {
   const bgRef = useParallax();
 
   return (
-    <section className="on-dark relative -mt-16 flex min-h-[88svh] items-end overflow-hidden bg-[#0e1013] text-fg">
-      <div ref={bgRef} aria-hidden="true" className="absolute inset-0 opacity-100 will-change-transform">
-        <img
-          data-reveal="zoom"
-          src="/images/diagia-poste.jpg"
-          alt=""
-          width={1080}
-          height={720}
-          fetchPriority="high"
-          className="h-full w-full object-cover object-[72%_35%]"
-        />
+    <section className="on-dark relative -mt-16 flex min-h-[88svh] flex-col overflow-hidden bg-[#0e1013] text-fg lg:flex-row lg:items-end">
+      {/* Mobile / tablette : photo en haut, cadrée sur le visage, texte en dessous.
+          Écran large : photo sur la partie droite, le texte à gauche ne cache pas le visage. */}
+      <div className="relative h-[52svh] shrink-0 overflow-hidden sm:h-[62svh] lg:absolute lg:inset-y-0 lg:left-[44%] lg:right-0 lg:h-auto">
+        <div ref={bgRef} aria-hidden="true" className="absolute inset-0 will-change-transform">
+          <img
+            data-reveal="zoom"
+            src="/images/diagia-poste.jpg"
+            alt=""
+            width={1080}
+            height={720}
+            {...{ fetchpriority: 'high' }}
+            className="h-full w-full object-cover object-[52%_30%] lg:object-[40%_35%]"
+          />
+        </div>
+        {/* Écran large : fondu du bord gauche de la photo vers le fond */}
+        <div aria-hidden="true" className="absolute inset-y-0 left-0 hidden w-2/5 bg-gradient-to-r from-[#0e1013] to-transparent lg:block" />
+        {/* Mobile : lisibilité du menu en haut, fondu vers le texte en bas */}
+        <div aria-hidden="true" className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/60 to-transparent lg:hidden" />
+        <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-[#0e1013] to-transparent lg:hidden" />
       </div>
       <div
         aria-hidden="true"
-        className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/55 to-black/5 md:via-black/45"
+        className="absolute inset-0 hidden bg-gradient-to-r from-black/50 via-black/20 to-transparent lg:block"
       />
-      <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-black/60 to-transparent" />
+      <div aria-hidden="true" className="absolute inset-x-0 bottom-0 hidden h-40 bg-gradient-to-t from-black/60 to-transparent lg:block" />
 
-      <div className="page relative w-full pb-16 pt-40 sm:pb-24">
+      <div className="page relative -mt-10 w-full pb-14 sm:pb-24 lg:mt-0 lg:pt-40">
         <p data-reveal className="eyebrow mb-6 flex flex-wrap items-center gap-x-3 gap-y-2">
           <span>
             {profile.role} · {profile.city}, {profile.country}

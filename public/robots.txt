@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /admin
 
-Sitemap: https://oradie-mbuyi.vercel.app/sitemap.xml
+Sitemap: https://oradieportfolio.vercel.app/sitemap.xml

@@ -19,6 +19,9 @@ const field =
 export default function Contact() {
   const [form, setForm] = useState<FormData>(emptyForm);
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
+  // Anti-spam : champ invisible que seuls les robots remplissent, et délai minimum avant l'envoi
+  const [trap, setTrap] = useState('');
+  const [openedAt] = useState(() => Date.now());
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
@@ -26,6 +29,12 @@ export default function Contact() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (trap || Date.now() - openedAt < 3000) {
+      // On fait comme si tout s'était bien passé, sans rien enregistrer
+      setStatus('success');
+      setForm(emptyForm);
+      return;
+    }
     setStatus('loading');
     const { error } = await supabase.from('contact_messages').insert([form]);
 
@@ -88,10 +97,14 @@ export default function Contact() {
         </div>
 
         <form data-reveal style={delay(120)} onSubmit={handleSubmit} className="space-y-4">
+          <label aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
+            Site web
+            <input name="website" tabIndex={-1} autoComplete="off" value={trap} onChange={(e) => setTrap(e.target.value)} />
+          </label>
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="block text-sm text-muted">
               Nom
-              <input name="name" value={form.name} onChange={handleChange} required autoComplete="name" className={field} />
+              <input name="name" value={form.name} onChange={handleChange} required maxLength={200} autoComplete="name" className={field} />
             </label>
             <label className="block text-sm text-muted">
               Email
@@ -101,6 +114,7 @@ export default function Contact() {
                 value={form.email}
                 onChange={handleChange}
                 required
+                maxLength={320}
                 autoComplete="email"
                 className={field}
               />
@@ -108,11 +122,11 @@ export default function Contact() {
           </div>
           <label className="block text-sm text-muted">
             Sujet <span className="text-subtle">(facultatif)</span>
-            <input name="subject" value={form.subject} onChange={handleChange} className={field} />
+            <input name="subject" value={form.subject} onChange={handleChange} maxLength={300} className={field} />
           </label>
           <label className="block text-sm text-muted">
             Message
-            <textarea name="message" value={form.message} onChange={handleChange} required rows={5} className={`${field} resize-y`} />
+            <textarea name="message" value={form.message} onChange={handleChange} required maxLength={5000} rows={5} className={`${field} resize-y`} />
           </label>
 
           <div className="flex flex-wrap items-center gap-4">

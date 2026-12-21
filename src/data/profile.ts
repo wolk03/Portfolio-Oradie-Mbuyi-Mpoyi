@@ -12,7 +12,7 @@ export const links = {
   linkedin: 'https://www.linkedin.com/in/oracle-mbuyi-65243633b/',
   whatsapp: 'https://wa.me/243842488528',
   cv: '/cv-oradie-mbuyi.pdf',
-  omnicom: 'https://omnicom-plateforme.onrender.com',
+  omnicom: 'https://omnicom-nt.com',
 };
 
 export interface Photo {
@@ -78,14 +78,17 @@ export const projects: Project[] = [
   },
   {
     title: 'UPL-Bot',
-    kind: 'Application mobile',
+    kind: 'Chatbot, IA générative',
+    period: '2024 – 2025',
     summary:
-      "Assistant conversationnel pour les étudiants de l'Université Protestante de Lubumbashi : informations pratiques, orientation, questions fréquentes.",
+      "Assistant conversationnel pour les étudiants de l'Université Protestante de Lubumbashi : inscriptions, frais, organisation, questions fréquentes. Projet de fin d'année de Bac 3.",
     details: [
-      'App React Native avec authentification et historique des conversations',
-      'Compréhension des questions avec Dialogflow, back-end Node.js et MySQL',
+      "Version web Flask : réponses par RAG (LangChain, index FAISS, Gemini) sur une base de connaissances de l'université",
+      'Comptes utilisateurs, confirmation par email, historique des conversations',
+      "Première version mobile en React Native (Expo) avec une API Express / TypeORM / MySQL et authentification JWT",
     ],
-    stack: ['React Native', 'Node.js', 'Dialogflow', 'MySQL'],
+    stack: ['Python', 'Flask', 'LangChain', 'Gemini', 'React Native', 'Node.js', 'MySQL'],
+    repo: 'https://github.com/wolk03/dernier-minute',
   },
   {
     title: 'Student Connect',

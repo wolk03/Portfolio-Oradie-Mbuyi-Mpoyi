@@ -48,4 +48,4 @@ Mise en place, une seule fois :
 
 Les photos sont redimensionnées à 2000 px avant l'envoi. Les vidéos sont limitées à 50 Mo ; au-delà, publier un lien YouTube.
 
-Les routes `/galerie` et `/admin` ont besoin d'une redirection vers `index.html` côté hébergeur (`public/_redirects` pour Netlify, `vercel.json` pour Vercel).
+Les routes `/galerie` et `/admin` ont besoin d'une redirection vers `index.html` côté hébergeur (`vercel.json`).

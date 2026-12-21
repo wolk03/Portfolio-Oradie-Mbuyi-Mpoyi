@@ -12,6 +12,7 @@ import {
   type Category,
   type GalleryItem,
 } from '../lib/gallery';
+import { deleteMessage, listMessages, setRead, type StoredMessage } from '../lib/messages';
 
 const field =
   'mt-1.5 w-full rounded-md border border-line bg-transparent px-3 py-2.5 text-[15px] placeholder:text-subtle focus:border-fg focus:outline-none';
@@ -236,13 +237,75 @@ function ItemRow({ item, onChange }: { item: GalleryItem; onChange: () => void }
   );
 }
 
+const dateTime = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium', timeStyle: 'short' });
+
+function MessageRow({ msg, onChange }: { msg: StoredMessage; onChange: () => void }) {
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  const run = async (action: () => Promise<void>) => {
+    setBusy(true);
+    try {
+      await action();
+      onChange();
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const toggle = () => {
+    setOpen((o) => !o);
+    if (!open && !msg.read) run(() => setRead(msg.id, true));
+  };
+
+  const reply = `mailto:${msg.email}?subject=${encodeURIComponent(`Re: ${msg.subject || 'votre message'}`)}`;
+
+  return (
+    <li className={`py-3 ${busy ? 'opacity-50' : ''}`}>
+      <button type="button" onClick={toggle} aria-expanded={open} className="flex w-full items-baseline gap-3 text-left">
+        <span
+          aria-label={msg.read ? undefined : 'non lu'}
+          className={`h-1.5 w-1.5 shrink-0 translate-y-[-2px] rounded-full ${msg.read ? 'bg-transparent' : 'bg-accent'}`}
+        />
+        <span className={`min-w-0 flex-1 truncate text-[15px] ${msg.read ? 'text-muted' : 'font-medium'}`}>
+          {msg.name} — {msg.subject || msg.message}
+        </span>
+        <span className="shrink-0 text-xs text-subtle">{dateTime.format(new Date(msg.created_at))}</span>
+      </button>
+
+      {open && (
+        <div className="mt-3 pl-[18px]">
+          <p className="text-sm text-subtle">{msg.email}</p>
+          <p className="mt-2 whitespace-pre-wrap text-[15px] leading-relaxed">{msg.message}</p>
+          <div className="mt-3 flex gap-5 text-sm">
+            <a href={reply} className="link">
+              Répondre
+            </a>
+            <button type="button" disabled={busy} onClick={() => run(() => setRead(msg.id, false))} className="text-muted hover:text-fg">
+              Marquer non lu
+            </button>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => window.confirm(`Supprimer le message de ${msg.name} ?`) && run(() => deleteMessage(msg.id))}
+              className="text-muted hover:text-fg"
+            >
+              Supprimer
+            </button>
+          </div>
+        </div>
+      )}
+    </li>
+  );
+}
+
 export default function AdminPage() {
   const [session, setSession] = useState<Session | null>(null);
   const [ready, setReady] = useState(false);
   const [items, setItems] = useState<GalleryItem[]>([]);
 
   useEffect(() => {
-    document.title = 'Admin | Galerie';
+    document.title = 'Admin | Oradie Mbuyi';
     const robots = document.createElement('meta');
     robots.name = 'robots';
     robots.content = 'noindex';
@@ -259,20 +322,32 @@ export default function AdminPage() {
     };
   }, []);
 
+  const [tab, setTab] = useState<'messages' | 'galerie'>('messages');
+  const [messages, setMessages] = useState<StoredMessage[]>([]);
+
   const refresh = useCallback(() => {
     listItems({ includeDrafts: true }).then(setItems).catch(() => setItems([]));
   }, []);
 
+  const refreshMessages = useCallback(() => {
+    listMessages().then(setMessages).catch(() => setMessages([]));
+  }, []);
+
   useEffect(() => {
-    if (session) refresh();
-  }, [session, refresh]);
+    if (session) {
+      refresh();
+      refreshMessages();
+    }
+  }, [session, refresh, refreshMessages]);
+
+  const unread = messages.filter((m) => !m.read).length;
 
   return (
     <main className="page max-w-3xl py-12">
       <div className="mb-10 flex items-center justify-between gap-4">
         <div>
           <p className="eyebrow mb-2">Administration</p>
-          <h1 className="text-3xl font-medium tracking-tight">Galerie</h1>
+          <h1 className="text-3xl font-medium tracking-tight">{tab === 'messages' ? 'Messages' : 'Galerie'}</h1>
         </div>
         <div className="flex items-center gap-5 text-sm">
           <a href="/galerie" className="link">
@@ -296,6 +371,40 @@ export default function AdminPage() {
       {isSupabaseConfigured && ready && !session && <Login />}
 
       {session && (
+        <div role="group" aria-label="Rubrique" className="mb-10 flex gap-6 border-b border-line text-sm">
+          {(['messages', 'galerie'] as const).map((t) => (
+            <button
+              key={t}
+              type="button"
+              aria-pressed={tab === t}
+              onClick={() => setTab(t)}
+              className={`-mb-px border-b pb-3 transition-colors ${tab === t ? 'border-fg text-fg' : 'border-transparent text-muted hover:text-fg'}`}
+            >
+              {t === 'messages' ? 'Messages' : 'Galerie'}
+              {t === 'messages' && unread > 0 && (
+                <span className="ml-1.5 rounded-full bg-accent px-1.5 py-0.5 font-mono text-[11px] text-bg">{unread}</span>
+              )}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {session && tab === 'messages' && (
+        <section>
+          <h2 className="eyebrow mb-3">Messages reçus ({messages.length})</h2>
+          {messages.length === 0 ? (
+            <p className="text-muted">Aucun message pour l'instant.</p>
+          ) : (
+            <ul className="divide-y divide-line border-y border-line">
+              {messages.map((m) => (
+                <MessageRow key={m.id} msg={m} onChange={refreshMessages} />
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
+
+      {session && tab === 'galerie' && (
         <div className="space-y-14">
           <section>
             <h2 className="eyebrow mb-5">Nouvelle publication</h2>

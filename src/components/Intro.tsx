@@ -41,7 +41,7 @@ export default function Intro() {
 
   return (
     <section className="on-dark relative -mt-16 flex min-h-[88svh] items-end overflow-hidden bg-[#0e1013] text-fg">
-      <div ref={bgRef} aria-hidden="true" className="absolute inset-0 opacity-70 will-change-transform">
+      <div ref={bgRef} aria-hidden="true" className="absolute inset-0 opacity-100 will-change-transform">
         <img
           data-reveal="zoom"
           src="/images/diagia-poste.jpg"

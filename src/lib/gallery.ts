@@ -41,7 +41,9 @@ export function previewUrl(item: GalleryItem): string {
     const id = youtubeId(item.media_url ?? '');
     return id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : '';
   }
-  return item.media_path ? fileUrl(item.media_path) : '';
+  if (item.media_path) return fileUrl(item.media_path);
+  // Photo fournie avec le site (public/images/galerie)
+  return item.media_url ?? '';
 }
 
 export async function listItems({ includeDrafts = false } = {}) {

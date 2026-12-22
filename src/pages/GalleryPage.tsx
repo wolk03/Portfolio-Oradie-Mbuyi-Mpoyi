@@ -6,13 +6,13 @@ import { delay, useReveal } from '../hooks/useReveal';
 import { isSupabaseConfigured } from '../lib/supabase';
 import {
   categoryLabels,
-  fileUrl,
   listItems,
   previewUrl,
   youtubeId,
   type Category,
   type GalleryItem,
 } from '../lib/gallery';
+import { localGallery } from '../data/gallery';
 
 type Filter = 'tout' | Category;
 
@@ -30,7 +30,7 @@ function toLightbox(item: GalleryItem): LightboxItem {
     const id = youtubeId(item.media_url ?? '');
     return { type: 'youtube', src: `https://www.youtube-nocookie.com/embed/${id}?autoplay=1`, alt: item.title, caption, meta };
   }
-  return { type: item.media_type, src: fileUrl(item.media_path ?? ''), alt: item.title, caption, meta };
+  return { type: item.media_type, src: previewUrl(item), alt: item.title, caption, meta };
 }
 
 function Card({ item, index, onOpen }: { item: GalleryItem; index: number; onOpen: () => void }) {
@@ -46,7 +46,7 @@ function Card({ item, index, onOpen }: { item: GalleryItem; index: number; onOpe
       >
         {item.media_type === 'video' ? (
           <video
-            src={`${fileUrl(item.media_path ?? '')}#t=0.5`}
+            src={`${previewUrl(item)}#t=0.5`}
             muted
             playsInline
             preload="metadata"
@@ -80,8 +80,9 @@ function Card({ item, index, onOpen }: { item: GalleryItem; index: number; onOpe
 }
 
 export default function GalleryPage() {
-  const [items, setItems] = useState<GalleryItem[]>([]);
-  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>(isSupabaseConfigured ? 'loading' : 'error');
+  // Les photos fournies avec le site s'affichent tout de suite ; les publications Supabase s'ajoutent devant
+  const [items, setItems] = useState<GalleryItem[]>(localGallery);
+  const [status, setStatus] = useState<'loading' | 'ready'>(isSupabaseConfigured ? 'loading' : 'ready');
   const [filter, setFilter] = useState<Filter>('tout');
   const [open, setOpen] = useState<number | null>(null);
 
@@ -89,11 +90,9 @@ export default function GalleryPage() {
     document.title = 'Galerie | Oradie Mbuyi';
     if (!isSupabaseConfigured) return;
     listItems()
-      .then((data) => {
-        setItems(data);
-        setStatus('ready');
-      })
-      .catch(() => setStatus('error'));
+      .then((data) => setItems([...data, ...localGallery]))
+      .catch(() => {})
+      .finally(() => setStatus('ready'));
   }, []);
 
   const visible = useMemo(
@@ -167,10 +166,6 @@ export default function GalleryPage() {
                 <div key={i} className="mb-4 animate-pulse rounded-md bg-line" style={{ height: h }} />
               ))}
             </div>
-          )}
-
-          {status === 'error' && (
-            <p className="text-muted">La galerie n'a pas pu être chargée. Réessayez dans un instant.</p>
           )}
 
           {status === 'ready' && visible.length === 0 && (
